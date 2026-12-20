@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把 Mac 桌面上的文件变成一群会吃草、打盹、列队的小羊。下载放羊的 1.8.2。">
+  <meta name="theme-color" content="#f7f7eb">
+  <meta property="og:title" content="放羊的 · 让桌面上的文件出去吃草">
+  <meta property="og:description" content="一个用真实文件养羊的 Mac 桌面牧场。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://1569601841-cloud.github.io/fangyangde-mac/">
+  <meta property="og:image" content="https://1569601841-cloud.github.io/fangyangde-mac/assets/pasture.jpg">
+  <title>放羊的 · Mac 桌面牧场</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><img src="assets/icon.png" width="38" height="38" alt="">放羊的</a>
+    <nav aria-label="页面导航">
+      <a href="#install">安装</a>
+      <a href="#agent">给 Agent</a>
+      <a href="#release">更新记录</a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p class="edition">Mac 桌面牧场</p>
+        <h1 id="hero-title">让桌面上的文件<br><span>出去吃草。</span></h1>
+        <p class="lede">照片、PDF、文件夹，各有一只小羊。它们在草地上闲逛、打盹。想找文件时，吹个口哨就能集合。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.2/Fangyangde-1.8.2-macOS-arm64.dmg">下载 Mac 安装包 <span aria-hidden="true">↓</span></a>
+          <a class="underlink" href="#agent">让 Agent 帮我安装</a>
+        </div>
+        <p class="requirements">1.8.2 <span aria-hidden="true">·</span> Apple 芯片 <span aria-hidden="true">·</span> macOS 14 或更新版本</p>
+      </div>
+      <figure class="scene">
+        <div class="window">
+          <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>放羊的</span><span class="window-side"></span></div>
+          <img src="assets/pasture.jpg" alt="从上方看一片春绿草地，带不同配饰的小羊分散在草地和溪流边，脚下显示文件名" width="1310" height="820" fetchpriority="high">
+        </div>
+        <figcaption>应用实景，使用示例文件</figcaption>
+      </figure>
+    </section>
+    <section class="wrap features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <h2 id="features-title">草地上的日常</h2>
+        <p>文件还是熟悉的文件。小羊让你用另一种方式找到它们。</p>
+      </div>
+      <div class="feature-grid">
+        <article>
+          <img src="assets/flock.jpg" alt="不同文件类型的小羊响应口哨，列成一排" width="700" height="370" loading="lazy">
+          <div class="feature-copy"><h3>吹哨集合</h3><p>按 <kbd>Z</kbd> 让羊群按文件类型排队。再按一次，它们就散开。</p></div>
+        </article>
+        <article>
+          <img src="assets/collie.jpg" alt="一只戴黄领巾的小边牧靠近小羊，把它往前方赶" width="700" height="370" loading="lazy">
+          <div class="feature-copy"><h3>带上牧羊犬</h3><p>按住空白草地拖动，指针会变成跑动的小边牧，把附近的羊轻轻赶开。</p></div>
+        </article>
+        <article>
+          <img src="assets/files.jpg" alt="草地上小羊顶上有较长的文件名，扩展名依然可见" width="700" height="370" loading="lazy">
+          <div class="feature-copy"><h3>直接打开文件</h3><p>双击打开，空格预览，回车改名。PDF 的红丝带、图片的蓝花，都是找文件的线索。</p></div>
+        </article>
+      </div>
+    </section>
+    <section class="wrap setup" id="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">把羊带回你的 Mac</h2>
+        <p class="section-intro">适用于搭载 Apple 芯片且运行 macOS 14 或更新版本的 Mac。</p>
+        <ol class="steps">
+          <li><strong>打开下载的磁盘映像</strong><span>双击下载的 DMG，把「放羊的」拖进「应用程序」。</span></li>
+          <li><strong>从「应用程序」打开</strong><span>按系统提示选择是否允许访问桌面。也可以从菜单栏切到示例牧场。</span></li>
+        </ol>
+        <details class="gatekeeper">
+          <summary>如果 macOS 提示无法验证开发者</summary>
+          <p>这是独立试用版，尚未经过 Apple 公证。如果确认文件来自此发布页且校验值一致，可在尝试打开后，按 Apple 指引前往「系统设置 → 隐私与安全性」，由你本人决定是否点「仍要打开」。<a href="https://support.apple.com/zh-cn/102445">查看 Apple 说明</a></p>
+        </details>
+      </div>
+      <aside class="download-info" aria-labelledby="download-title">
+        <img src="assets/icon.png" width="72" height="72" alt="">
+        <h3 id="download-title">放羊的 1.8.2</h3>
+        <p>独立试用版 · 2026 年 12 月 21 日</p>
+        <dl>
+          <div><dt>系统</dt><dd>macOS 14+</dd></div>
+          <div><dt>芯片</dt><dd>Apple 芯片</dd></div>
+          <div><dt>文件格式</dt><dd>DMG 磁盘映像</dd></div>
+        </dl>
+        <p class="download-links"><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.2">GitHub 发布记录</a><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.2/SHA256SUMS.txt">SHA-256 校验值</a></p>
+      </aside>
+    </section>
+    <section class="wrap agent" id="agent" aria-labelledby="agent-title">
+      <div>
+        <h2 id="agent-title">交给你的 Agent</h2>
+        <p>复制下面这段话，发给能使用终端或浏览器的桌面 Agent。</p>
+      </div>
+      <div class="prompt">
+        <label class="sr-only" for="install-prompt">Agent 安装提示词</label>
+        <textarea id="install-prompt" readonly rows="8">请帮我从「放羊的」官方发布页下载并安装 macOS 版 1.8.2。
+发布页：https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.2
+请先检查这台 Mac 使用 Apple 芯片且系统为 macOS 14 或更新版本。下载该版本发布资产中的 Fangyangde-1.8.2-macOS-arm64.dmg 和 SHA256SUMS.txt，核对安装包的 SHA-256 后再打开 DMG，将「放羊的.app」复制到我有写入权限的「应用程序」文件夹。已有旧版时先告诉我，再替换。若 macOS 要我确认开发者或桌面访问权限，请停在提示处，由我本人确认。最后告诉我安装位置和版本。</textarea>
+        <div class="copy-row"><button class="button copy" type="button" id="copy-prompt">复制提示词</button><span id="copy-message" role="status" aria-live="polite"></span></div>
+      </div>
+    </section>
+    <section class="wrap notes" id="release" aria-labelledby="notes-title">
+      <h2 id="notes-title">更新与隐私</h2>
+      <div class="notes-grid">
+        <article><h3>1.8.2</h3><p>头顶文件名会随姿势靠近，吃草和睡觉时也跟着降下来。沿用上一版的磨砂标签、小边牧和吹哨集合。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.2">查看发布详情</a></article>
+        <article><h3>文件留在你的 Mac 上</h3><p>牧场读取所选文件夹的第一层。拖动小羊只改变草地上的位置。预览、改名或移到废纸篓都由你操作。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/issues/new">反馈使用问题</a></article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/icon.png" width="28" height="28" alt="">放羊的</a><span>Mac 版 1.8.2</span></footer>
+</body>
+</html>
