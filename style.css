@@ -34,6 +34,8 @@ h1 span { color: #456a31; }
 .button { appearance: none; border: 0; min-height: 42px; display: inline-flex; align-items: center; gap: 15px; padding: 11px 20px; border-radius: 10px; font: inherit; font-weight: 650; cursor: pointer; text-decoration: none; line-height: 1.4; white-space: nowrap; }
 .primary { background: var(--dark); color: #fffbed; box-shadow: 0 3px 1px #19301725; }
 .primary:hover, .copy:hover { background: #416137; }
+.secondary { border: 1px solid #bacbad; background: #eef3e5; color: var(--dark); }
+.secondary:hover { background: #e1ecd4; }
 .underlink { font-size: 14px; }
 .requirements { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .requirements span { margin-inline: .18em; opacity: .65; }
@@ -73,6 +75,9 @@ kbd { display: inline-block; padding: 0 5px; border-radius: 4px; background: #ed
 .download-info dl div { display: flex; justify-content: space-between; gap: 5px; border-bottom: 1px solid #cedbbd; padding-block: 5px; font-size: 14px; }
 .download-info dd { margin: 0; font-weight: 600; text-align: right; }
 .download-links { display: flex; flex-wrap: wrap; gap: 10px 17px; }
+.windows-help { margin-top: 19px; }
+.platform-downloads { list-style: none; padding: 0; margin: 16px 0 14px; display: grid; gap: 12px; }
+.platform-downloads li { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; font-size: 13px; color: var(--muted); }
 .agent { grid-template-columns: minmax(0,.62fr) minmax(0,1.38fr); }
 .prompt { min-width: 0; }
 textarea { resize: vertical; display: block; width: 100%; min-height: 185px; border: 1px solid #d2ddc2; background: #fbfcf4; color: var(--ink); padding: 15px 17px; border-radius: 11px; font-family: inherit; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
@@ -83,7 +88,7 @@ textarea { resize: vertical; display: block; width: 100%; min-height: 185px; bor
 .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 23px; }
 .notes-grid p { color: var(--muted); margin-block: 7px; max-width: 41em; }
 .notes-grid a { font-size: 14px; }
-.footer { border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; min-height: 65px; color: var(--muted); font-size: 13px; }
+.footer { border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: center; min-height: 65px; color: var(--muted); font-size: 13px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 900px) {
   .wrap { width: calc(100% - 48px); }

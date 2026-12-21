@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="把 Mac 桌面上的文件变成一群会吃草、打盹、列队的小羊。下载放羊的 1.8.5。">
+  <meta name="description" content="把桌面文件变成一群会吃草、打盹、列队的小羊。下载放羊的 Mac 版或 Windows 试装版。">
   <meta name="theme-color" content="#f7f7eb">
   <meta property="og:title" content="放羊的 · 让我去桌面，放会儿羊">
-  <meta property="og:description" content="一个用真实文件养羊的 Mac 桌面牧场。">
+  <meta property="og:description" content="一个用真实文件养羊的桌面牧场。提供 Mac 版和 Windows 试装版。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://1569601841-cloud.github.io/fangyangde-mac/">
   <meta property="og:image" content="https://1569601841-cloud.github.io/fangyangde-mac/assets/pasture.jpg?v=1.8.5">
@@ -27,11 +27,12 @@
   <main>
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-text">
-        <p class="edition">Mac 桌面牧场</p>
+        <p class="edition">桌面牧场</p>
         <h1 id="hero-title">让我去桌面<br><span>放会儿羊</span></h1>
         <p class="lede">照片、PDF、文件夹等不同文件类型，各有一款小羊。它们在草地上闲逛、打盹。想找文件时，吹个口哨就能集合。</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.5/Fangyangde-1.8.5-macOS-arm64.dmg">下载 Mac 安装包 <span aria-hidden="true">↓</span></a>
+          <a class="button secondary" href="#windows">Windows 试装版</a>
           <a class="underlink" href="#agent">让 Agent 帮我安装</a>
         </div>
         <p class="requirements">1.8.5 <span aria-hidden="true">·</span> Apple 芯片 <span aria-hidden="true">·</span> macOS 14 或更新版本</p>
@@ -41,7 +42,7 @@
           <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>放羊的</span><span class="window-side"></span></div>
           <img src="assets/pasture.jpg?v=1.8.5" alt="不同配饰的小羊在草地和溪流边散步，文件名贴近各自的小羊" width="1310" height="820" fetchpriority="high">
         </div>
-        <figcaption>1.8.5 应用实景，使用示例文件</figcaption>
+        <figcaption>Mac 1.8.5 应用实景，使用示例文件</figcaption>
       </figure>
     </section>
     <section class="wrap features" aria-labelledby="features-title">
@@ -67,7 +68,7 @@
     <section class="wrap setup" id="install" aria-labelledby="install-title">
       <div>
         <h2 id="install-title">把羊带回你的 Mac</h2>
-        <p class="section-intro">适用于搭载 Apple 芯片且运行 macOS 14 或更新版本的 Mac。暂未提供 Windows 版。</p>
+        <p class="section-intro">适用于搭载 Apple 芯片且运行 macOS 14 或更新版本的 Mac。</p>
         <ol class="steps">
           <li><strong>打开下载的磁盘映像</strong><span>双击下载的 DMG，把「放羊的」拖进「应用程序」。</span></li>
           <li><strong>从「应用程序」打开</strong><span>按系统提示选择是否允许访问桌面。也可以从菜单栏切到示例牧场。</span></li>
@@ -89,10 +90,35 @@
         <p class="download-links"><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.5">GitHub 发布记录</a><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.5/SHA256SUMS.txt">SHA-256 校验值</a></p>
       </aside>
     </section>
+    <section class="wrap setup" id="windows" aria-labelledby="windows-title">
+      <div>
+        <h2 id="windows-title">把羊带到 Windows</h2>
+        <p class="section-intro">适用于 Windows 11。下载 ZIP，解压后双击 <code>Fangyangde.exe</code>。</p>
+        <details class="gatekeeper windows-help">
+          <summary>怎么选 x64 和 ARM64？</summary>
+          <p>Intel 或 AMD 处理器选 x64，搭载 ARM 处理器的 Windows 电脑选 ARM64。可在「设置 → 系统 → 关于」查看系统类型。</p>
+        </details>
+        <p class="section-intro">这是首个 Windows 试装版。程序已完成构建和逻辑测试，图形界面及系统文件操作待实机验收。</p>
+      </div>
+      <div class="download-info" aria-labelledby="windows-download-title">
+        <h3 id="windows-download-title">Windows 0.1.0 试装版</h3>
+        <ul class="platform-downloads">
+          <li>
+            <a class="button primary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/windows-v0.1.0/Fangyangde-0.1.0-Windows-x64.zip">下载 x64 <span aria-hidden="true">↓</span></a>
+            <span>Intel / AMD，适合大多数电脑</span>
+          </li>
+          <li>
+            <a class="button secondary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/windows-v0.1.0/Fangyangde-0.1.0-Windows-arm64.zip">下载 ARM64 <span aria-hidden="true">↓</span></a>
+            <span>采用 ARM 处理器的电脑</span>
+          </li>
+        </ul>
+        <p class="download-links"><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/windows-v0.1.0">GitHub 发布记录</a><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/windows-v0.1.0/SHA256SUMS-Windows.txt">SHA-256 校验值</a></p>
+      </div>
+    </section>
     <section class="wrap agent" id="agent" aria-labelledby="agent-title">
       <div>
         <h2 id="agent-title">交给你的 Agent</h2>
-        <p>复制下面这段话，发给能使用终端或浏览器的桌面 Agent。</p>
+        <p>在 Mac 上可以把下面这段话交给能使用终端或浏览器的桌面 Agent。</p>
       </div>
       <div class="prompt">
         <label class="sr-only" for="install-prompt">Agent 安装提示词</label>
@@ -105,11 +131,11 @@
     <section class="wrap notes" id="release" aria-labelledby="notes-title">
       <h2 id="notes-title">更新与隐私</h2>
       <div class="notes-grid">
-        <article><h3>1.8.5</h3><p>长文件名只占一行。鼠标停在羊或名字上，文字会横向滚到结尾。牧场收起或完全盖住时会暂停动画，露出后接着动。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.5">查看发布详情</a></article>
-        <article><h3>文件留在你的 Mac 上</h3><p>牧场读取所选文件夹的第一层。拖动小羊只改变草地上的位置。预览、改名或移到废纸篓都由你操作。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/issues/new">反馈使用问题</a></article>
+        <article><h3>Mac 1.8.5</h3><p>长文件名只占一行。鼠标停在羊或名字上，文字会横向滚到结尾。牧场收起或完全盖住时会暂停动画，露出后接着动。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.5">查看发布详情</a></article>
+        <article><h3>文件留在你的电脑上</h3><p>牧场读取所选文件夹的第一层。拖动小羊只改变草地上的位置。预览、改名或移到废纸篓或回收站都由你操作。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/issues/new">反馈使用问题</a></article>
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/icon.png" width="28" height="28" alt="">放羊的</a><span>Mac 版 1.8.5</span></footer>
+  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/icon.png" width="28" height="28" alt="">放羊的</a><span>Mac 1.8.5 · Windows 0.1.0 试装版</span></footer>
 </body>
 </html>
