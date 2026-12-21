@@ -3,12 +3,15 @@ const canvas = preview.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const stage = canvas.parentElement;
 const controls = preview.querySelector('.preview-controls');
-const sizes = controls.querySelector('select');
 const whistle = controls.querySelector('[data-whistle]');
 const pause = controls.querySelector('[data-pause]');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const isHidden = () => document.visibilityState === 'hidden';
 const W = 1000, H = 626, TILE = 120;
+const BODY = 84 * .8;
+const STRIDE = Math.max(8, BODY * .14);
+const WALK_FRAMES = [1, 0, 2, 0];
+const DOWN_HOLD = .19;
 
 // Rows follow the illustrated file types. Columns are idle, two strides,
 // grazing, looking up, sleeping, and being carried.
@@ -20,11 +23,11 @@ const examples = [
 ];
 const sheep = examples.map(([name, row, x, y], index) => ({
   name, row, x, y, right: index % 3 !== 1, pose: [0,3,0,3,0,0,5][index],
-  next: 2 + index * .8, goal: null, home: null
+  next: 2 + index * 1.1, seed: ((index * 41 + 13) % 113) / 113,
+  traveled: 0, goal: null, route: null, home: null, walking: false
 }));
-const state = { scale: 1, time: 0, paused: motion.matches, gathered: false, shown: false, ready: false };
+const state = { time: 0, paused: motion.matches, gathered: false, shown: false, ready: false };
 let atlas, gesture, hover, hoverAge = 0, selected, boxes = [], request = 0, lastFrame = 0;
-const body = () => 84 * state.scale;
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -49,15 +52,15 @@ function creek(x, y) {
 }
 
 function grass(x, y) {
-  const inset = body() * .52;
+  const inset = BODY * .52;
   x = clamp(x, inset, W - inset);
-  y = clamp(y, body() + 15, H - 31);
+  y = clamp(y, BODY + 15, H - 31);
   while (creek(x, y)) { x -= 5; y -= 7; }
   return { x, y };
 }
 
 function land(ewe, x, y) {
-  const target = grass(x, y), gap = body() * .36;
+  const target = grass(x, y), gap = BODY * .36;
   const clear = p => sheep.every(other => other === ewe || distance(other, p) >= gap);
   if (clear(target)) return target;
   for (let ring = 1; ring <= 3; ring++) {
@@ -74,47 +77,110 @@ function wake() {
   if (!request && state.shown && state.ready && !isHidden()) request = requestAnimationFrame(frame);
 }
 
-function chooseTarget(ewe) {
-  ewe.next = state.time + 3 + Math.random() * 5;
-  if (Math.random() < .48) {
-    ewe.goal = grass(ewe.x + (Math.random() - .5) * 165, ewe.y + (Math.random() - .5) * 99);
-  } else ewe.pose = Math.random() < .65 ? 3 : 5;
+function clearStep(ewe, point, spacing) {
+  return !creek(point.x, point.y) && sheep.every(other => {
+    if (other === ewe) return true;
+    const gap = distance(other, point);
+    return gap >= BODY * .36 && (gap >= BODY * spacing || gap >= distance(other, ewe));
+  });
+}
+
+function chooseTarget(ewe, canWalk) {
+  if (canWalk && (state.time < 8 || Math.random() < .5)) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const angle = Math.random() * Math.PI * 2, radius = BODY * (.5 + Math.random() * .82);
+      const target = grass(ewe.x + Math.cos(angle) * radius, ewe.y + Math.sin(angle) * radius * .7);
+      if (distance(ewe, target) < 12 || !clearStep(ewe, target, .88)) continue;
+      ewe.goal = target;
+      ewe.pose = 0;
+      ewe.traveled = 0;
+      ewe.right = target.x > ewe.x;
+      return true;
+    }
+  }
+  ewe.pose = [0, 3, 3, 4, 5][Math.floor(Math.random()*5)];
+  ewe.next = state.time + (ewe.pose === 5 ? 10 + Math.random()*14 : 3 + Math.random()*7);
+  return false;
 }
 
 function step(dt) {
   state.time += dt;
   hoverAge += dt;
+  if (gesture?.ewe) {
+    gesture.held += dt;
+    if (gesture.held >= DOWN_HOLD) lift(gesture);
+    if (gesture.lifted && !motion.matches) {
+      const slice = Math.min(dt, .05);
+      gesture.speed += (-100 * gesture.tilt - 11 * gesture.speed) * slice;
+      gesture.tilt = clamp(gesture.tilt + gesture.speed * slice, -23, 23);
+    }
+  }
+  const dog = gesture?.dog && gesture.moved && state.time - gesture.drive < .18 ? gesture.point : null;
+  let walking = sheep.filter(ewe => ewe.goal).length;
   for (const ewe of sheep) {
     if (gesture?.ewe === ewe) continue;
-    const dog = gesture?.dog && gesture.moved && state.time - gesture.drive < .25 ? gesture.point : null;
-    const range = body() * 1.8;
-    if (dog && distance(ewe, dog) < range) {
-      const gap = Math.max(1, distance(ewe, dog));
-      const speed = 100 * (1 - gap / range) * dt;
-      const dx = ewe.x - dog.x || 1, dy = ewe.y - dog.y;
-      Object.assign(ewe, grass(ewe.x + dx / gap * speed, ewe.y + dy / gap * speed));
-      ewe.right = dx > 0;
-      ewe.pose = 0;
-      ewe.goal = null;
-      ewe.next = state.time + 3;
-      ewe.driven = true;
+    ewe.walking = false;
+    ewe.trotting = false;
+    if (ewe.route) {
+      const { from, to, wait, duration } = ewe.route;
+      const phase = clamp((state.time - wait) / duration, 0, 1);
+      const u = phase * phase * (3 - 2 * phase);
+      const next = grass(from.x + (to.x - from.x)*u, from.y + (to.y - from.y)*u);
+      const travel = distance(ewe, next);
+      Object.assign(ewe, next);
+      ewe.traveled += travel;
+      ewe.walking = ewe.trotting = phase > 0 && phase < 1 && travel > .01;
+      if (phase === 1) {
+        ewe.route = null;
+        ewe.right = to.right;
+        ewe.pose = to.pose;
+        ewe.next = state.time + 1.2 + ewe.seed * 4;
+      }
       continue;
     }
-    ewe.driven = false;
+    const middle = { x: ewe.x, y: ewe.y - BODY*.41 };
+    const range = BODY * 1.9;
+    if (dog && distance(middle, dog) < range) {
+      const gap = distance(middle, dog);
+      const stride = BODY * (.36 + 1.1 * (1 - gap / range)) * Math.min(dt, .075);
+      const heading = gap < .1 ? (ewe.right ? 0 : Math.PI) : Math.atan2(middle.y - dog.y, middle.x - dog.x);
+      ewe.goal = null;
+      ewe.pose = 0;
+      ewe.next = state.time + 3;
+      for (const turn of [0, .54, -.54, 1.02, -1.02, 1.44, -1.44]) {
+        const next = grass(ewe.x + Math.cos(heading + turn)*stride, ewe.y + Math.sin(heading + turn)*stride);
+        const travel = distance(ewe, next);
+        if (travel < .05 || travel > stride + .02 || !clearStep(ewe, next, .72) ||
+            distance({ x:next.x, y:next.y-BODY*.41 }, dog) <= gap) continue;
+        if (Math.abs(next.x - ewe.x) > .3) ewe.right = next.x > ewe.x;
+        Object.assign(ewe, next);
+        ewe.traveled += travel;
+        ewe.walking = ewe.trotting = true;
+        break;
+      }
+      continue;
+    }
+    if (state.gathered || state.paused) continue;
+    if (ewe === hover || ewe === selected) {
+      if (ewe.goal) ewe.next = state.time + 2;
+      ewe.goal = null;
+      continue;
+    }
     if (ewe.goal) {
       const gap = distance(ewe, ewe.goal);
-      const travel = Math.min(gap, dt * (ewe.ordered ? 215 : 24));
-      if (gap < .8) { Object.assign(ewe, ewe.goal); ewe.goal = null; }
-      else {
-        ewe.right = ewe.goal.x >= ewe.x;
-        const x = ewe.x + (ewe.goal.x - ewe.x) * travel / gap;
-        const y = ewe.y + (ewe.goal.y - ewe.y) * travel / gap;
-        Object.assign(ewe, grass(x, y));
+      const travel = Math.min(gap, dt * (16 + ewe.seed*10) * BODY/86);
+      const next = gap > .6 ? {
+        x: ewe.x + (ewe.goal.x - ewe.x)*travel/gap, y: ewe.y + (ewe.goal.y - ewe.y)*travel/gap
+      } : ewe.goal;
+      if (gap < .6 || !clearStep(ewe, next, .83)) {
+        ewe.goal = null;
+        ewe.next = state.time + 2 + Math.random()*5;
+      } else {
+        Object.assign(ewe, next);
+        ewe.traveled += travel;
+        ewe.walking = true;
       }
-    } else if (!state.gathered && !state.paused && hover !== ewe && state.time > ewe.next) {
-      ewe.ordered = false;
-      chooseTarget(ewe);
-    }
+    } else if (state.time >= ewe.next && chooseTarget(ewe, walking < 2)) walking++;
   }
 }
 
@@ -124,6 +190,22 @@ function sprite(row, pose, box, right) {
   if (!right) ctx.scale(-1, 1);
   ctx.drawImage(atlas, pose*TILE, row*TILE, TILE, TILE, 0, 0, box.w, box.h);
   ctx.restore();
+}
+
+function gripBox(grip, right) {
+  const size = BODY * 1.25;
+  // The tuft lies at the top of the lifted atlas frame, slightly right of center.
+  const tuftX = right ? 62 : TILE - 62;
+  return { x: grip.x - size*tuftX/TILE, y: grip.y - size*8/TILE, w: size, h: size };
+}
+
+function groundShadow(ewe, pose) {
+  const resting = pose === 5;
+  return {
+    x: ewe.x - BODY*(resting ? .55 : .52),
+    y: ewe.y - BODY*(resting ? .18 : .14),
+    w: BODY*(resting ? 1.1 : 1.18), h: BODY*(resting ? .19 : .27)
+  };
 }
 
 function label(ewe, rect, badge, fullWidth, age) {
@@ -154,18 +236,21 @@ function label(ewe, rect, badge, fullWidth, age) {
 
 function render() {
   ctx.clearRect(0, 0, W, H);
-  const unit = body(), font = clamp(unit * .26, 18, 25);
+  const unit = BODY, font = clamp(unit * .26, 18, 25);
   ctx.font = `650 ${font}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
-  const lifted = gesture?.moved ? gesture.ewe : null;
+  const lifted = gesture?.lifted ? gesture.ewe : null;
   const order = sheep.filter(ewe => ewe !== lifted).sort((a, b) =>
     a === selected ? 1 : b === selected ? -1 : a.y - b.y);
   boxes = order.map(ewe => {
-    const moving = ewe.goal || ewe.driven;
-    const stride = Math.floor(state.time * 11) % 2;
-    const pose = moving && !motion.matches ? 1 + stride : ewe === hover && ewe.pose !== 5 ? 4 : ewe.pose;
-    const h = unit * (pose === 5 ? .66 : pose === 3 ? .80 : .94);
-    const drawn = footbox(ewe.x, ewe.y + unit*.11, unit*1.15, unit*1.15);
-    ctx.drawImage(shadow, ewe.x - unit*.55, ewe.y - unit*.08, unit*1.14, unit*.23);
+    const stride = ewe.traveled / STRIDE;
+    const moving = ewe.walking && !motion.matches;
+    const pose = moving ? WALK_FRAMES[Math.floor(stride * 2) % 4] : ewe === hover && ewe.pose !== 5 ? 4 : ewe.pose;
+    const h = unit * (pose === 5 ? .67 : pose === 3 ? .80 : .94);
+    const hop = moving ? Math.abs(Math.sin(stride * Math.PI)) * (ewe.trotting ? 3.4 : 1.9) : 0;
+    const tileSize = unit * 1.15;
+    const drawn = { x:ewe.x-tileSize/2, y:ewe.y-hop-tileSize*106/TILE, w:tileSize, h:tileSize };
+    const shade = groundShadow(ewe, pose);
+    ctx.drawImage(shadow, shade.x, shade.y, shade.w, shade.h);
     sprite(ewe.row, pose, drawn, ewe.right);
     return { ewe, body: footbox(ewe.x, ewe.y, unit*.97, h) };
   });
@@ -183,30 +268,35 @@ function render() {
     label(ewe, item.label, !free, fullWidth, hover === ewe ? hoverAge : 0);
   }
   if (lifted) {
-    const box = footbox(gesture.point.x, gesture.point.y + unit*.86, unit*1.22, unit*1.22);
+    const grip = gesture.point, box = gripBox(grip, lifted.right);
+    const angle = motion.matches ? 0 : gesture.tilt + 3.3*Math.sin(gesture.held*5.5);
+    ctx.save();
+    ctx.translate(grip.x, grip.y);
+    ctx.rotate(angle * Math.PI/180);
+    ctx.translate(-grip.x, -grip.y);
     sprite(lifted.row, 6, box, lifted.right);
+    ctx.restore();
     const width = metrics(lifted, font);
     const w = Math.min(unit*1.82, width + 12);
-    const h = font + 8, below = box.y + box.h + 5;
+    const h = font + 8, below = box.y + box.h*107/TILE + 5;
     label(lifted, { x: clamp(gesture.point.x-w/2, 4, W-w-4), y: below+h < H ? below : Math.max(2, box.y-h-3), w, h }, true, width, 0);
   }
   if (gesture?.dog) {
-    const width = 40 * state.scale / .8;
+    const width = 40;
     const p = gesture.point, running = state.time - gesture.drive < .25 && !motion.matches;
-    ctx.drawImage(shadow, p.x - width*.5, p.y + width*.17, width, width*.25);
+    ctx.drawImage(shadow, p.x - width*.37, p.y + width*.14, width*.74, width*.18);
     sprite(7, running ? Math.floor(state.time*13)%4 : 0,
       { x: p.x - width*.57, y: p.y - width*.61, w: width*1.14, h: width*1.14 }, gesture.right);
   }
 }
 
 function metrics(ewe, font) {
-  if (font === ewe.lastFont && state.scale === ewe.lastScale) return ewe.width;
+  if (font === ewe.lastFont) return ewe.width;
   ewe.lastFont = font;
-  ewe.lastScale = state.scale;
   ewe.width = ctx.measureText(ewe.name).width;
   ewe.prefix = '';
   for (const letter of ewe.name) {
-    if (ctx.measureText(ewe.prefix + letter).width > body()*1.82 - 12) break;
+    if (ctx.measureText(ewe.prefix + letter).width > BODY*1.82 - 12) break;
     ewe.prefix += letter;
   }
   return ewe.width;
@@ -220,8 +310,8 @@ function frame(now) {
   lastFrame = now;
   step(dt);
   render();
-  if (gesture || sheep.some(ewe => ewe.goal) || !state.paused ||
-      (hover && !motion.matches && hover.width > body()*1.82-12 && hoverAge < hover.width/35+1)) wake();
+  if (gesture || sheep.some(ewe => ewe.route) || !state.paused ||
+      (hover && !motion.matches && hover.width > BODY*1.82-12 && hoverAge < hover.width/35+1)) wake();
   else lastFrame = 0;
 }
 
@@ -236,39 +326,57 @@ function hit(point) {
     backToFront.find(item => contains(item.body, point)))?.ewe;
 }
 
-function gather() {
+function gather(immediate = false) {
+  if (gesture && !immediate) return;
   const spread = state.gathered;
   state.gathered = !spread;
   selected = null;
+  hover = null;
   const rank = sheep.slice().sort((a,b) => a.row-b.row || a.name.localeCompare(b.name, 'zh-CN'));
   const spacing = Math.min(138, 830 / rank.length);
   rank.forEach((ewe, i) => {
-    if (!spread) ewe.home = { x: ewe.x, y: ewe.y };
-    const point = spread ? ewe.home : { x: W/2 + (i-(rank.length-1)/2)*spacing, y: H*.54 };
-    ewe.ordered = true;
-    ewe.pose = 0;
+    if (!spread && !ewe.route) ewe.home = { x:ewe.x, y:ewe.y, right:ewe.right, pose:ewe.pose };
+    const to = spread ? ewe.home : { x:W/2 + (i-(rank.length-1)/2)*spacing, y:H*.54, right:true, pose:4 };
+    ewe.goal = ewe.route = null;
+    ewe.walking = false;
+    ewe.pose = 4;
+    ewe.traveled = 0;
     ewe.next = state.time + 3;
-    if (motion.matches || state.paused) { Object.assign(ewe, point); ewe.goal = null; }
-    else ewe.goal = point;
+    if (immediate || motion.matches || state.paused) Object.assign(ewe, to);
+    else ewe.route = { from: { x:ewe.x, y:ewe.y }, to,
+      wait:state.time + .14 + ewe.seed*.15, duration:Math.min(1.45, .48 + distance(ewe,to)/630) };
   });
   whistle.textContent = spread ? '吹哨集合' : '让羊散开';
   whistle.setAttribute('aria-pressed', String(!spread));
   wake();
 }
 
+function lift(press) {
+  if (press.lifted) return;
+  press.lifted = true;
+  press.speed = motion.matches ? 0 : -56;
+}
+
+function beginDrag(press, point) {
+  if (press.moved || distance(point, press.start) <= (press.lifted ? .5 : 3)) return;
+  press.moved = true;
+  if (state.gathered) { gather(true); selected = press.ewe; }
+  if (press.ewe) lift(press);
+}
+
 function cancel(event, dropped) {
   if (gesture?.id !== event.pointerId) return;
-  const { ewe, point, start, offset, moved } = gesture;
+  const target = dropped ? pointer(event) : gesture.point;
+  const chosen = Number.isFinite(target.x) ? target : gesture.point;
+  if (dropped) beginDrag(gesture, chosen);
+  const { ewe, offset, moved } = gesture;
   gesture = null;
   delete canvas.dataset.gesture;
   if (dropped && ewe && moved) {
-    const target = pointer(event);
-    const chosen = Number.isFinite(target.x) ? target : point;
     Object.assign(ewe, land(ewe, chosen.x + offset.x, chosen.y + offset.y));
     ewe.goal = null;
-    ewe.ordered = false;
+    ewe.pose = 0;
     ewe.next = state.time + 3;
-    if (state.gathered && distance(start, chosen) > 4) ewe.home = { x:ewe.x, y:ewe.y };
   }
   wake();
 }
@@ -315,9 +423,10 @@ async function start() {
     if (event.button !== 0 || gesture) return;
     const point = pointer(event), ewe = hit(point);
     selected = ewe;
-    gesture = { id: event.pointerId, point, start: point, ewe, moved: false, dog: !ewe, right: true, drive: -10,
+    gesture = { id: event.pointerId, point, start: point, ewe, moved: false, lifted: false, held: 0, speed: 0, tilt: 0,
+      dog: !ewe, right: true, drive: -10,
       offset: ewe ? { x: ewe.x-point.x, y: ewe.y-point.y } : null };
-    if (ewe) ewe.goal = null;
+    if (ewe) ewe.goal = ewe.route = null;
     canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(event.pointerId);
     canvas.dataset.gesture = ewe ? 'sheep' : 'dog';
@@ -326,8 +435,10 @@ async function start() {
   canvas.addEventListener('pointermove', event => {
     const point = pointer(event);
     if (gesture?.id === event.pointerId) {
+      const dx = point.x - gesture.point.x;
       if (Math.abs(point.x - gesture.point.x) > 1) gesture.right = point.x > gesture.point.x;
-      if (distance(point, gesture.start) > 3) gesture.moved = true;
+      beginDrag(gesture, point);
+      if (gesture.lifted && !motion.matches) gesture.speed = clamp(gesture.speed + dx*2.9, -190, 190);
       if (distance(point, gesture.point) > .5) gesture.drive = state.time;
       gesture.point = point;
     } else if (!gesture && hover !== hit(point)) {
@@ -344,17 +455,11 @@ async function start() {
   canvas.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'z' && !event.repeat) { event.preventDefault(); gather(); }
   });
-  sizes.addEventListener('change', () => {
-    state.scale = Number(sizes.value);
-    for (const ewe of sheep) Object.assign(ewe, grass(ewe.x, ewe.y));
-    render();
-    wake();
-  });
-  whistle.addEventListener('click', gather);
+  whistle.addEventListener('click', () => gather());
   pause.addEventListener('click', () => {
     state.paused = !state.paused;
     if (state.paused) {
-      for (const ewe of sheep) if (!ewe.ordered) ewe.goal = null;
+      for (const ewe of sheep) if (!ewe.route) { ewe.goal = null; ewe.walking = false; }
     }
     pause.textContent = state.paused ? '继续散步' : '暂停散步';
     pause.setAttribute('aria-pressed', String(state.paused));
