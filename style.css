@@ -46,6 +46,16 @@ h1 span { color: #456a31; }
 .lights i:nth-child(2) { background: #d3d8ad; }
 .lights i:nth-child(3) { background: #a8c88d; }
 .window img { width: 100%; height: auto; aspect-ratio: 1310/820; object-fit: cover; }
+.preview-stage { aspect-ratio: 1000 / 626; overflow: hidden; background-size: cover; }
+.preview-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.preview-stage canvas:focus-visible { outline: 2px solid #516c36; outline-offset: -3px; }
+.preview-stage canvas[data-gesture="sheep"] { cursor: grabbing; }
+.preview-stage canvas[data-gesture="dog"] { cursor: none; }
+.preview-stage [hidden], .preview-controls[hidden] { display: none; }
+.preview-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px; padding: 8px; border-top: 1px solid #cbd9b8; color: var(--ink); font-size: 13px; }
+.preview-controls button, .preview-controls select { min-height: 34px; border: 1px solid #c5d1b4; border-radius: 6px; padding: 4px 9px; background: #f9faf0; color: inherit; font: inherit; cursor: pointer; }
+.preview-controls button[aria-pressed="true"] { background: #e0ebcc; border-color: #a9bf90; }
+.preview-controls label { display: flex; align-items: center; gap: 5px; }
 figcaption { margin: 11px 2px 0; text-align: right; font-size: 12px; color: var(--muted); }
 .features { border-top: 1px solid var(--border); padding-block: 52px 62px; }
 h2 { font-size: clamp(29px, 4.2vw, 48px); line-height: 1.18; letter-spacing: -.035em; }
