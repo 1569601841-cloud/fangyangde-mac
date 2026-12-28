@@ -32,11 +32,11 @@
         <h1 id="hero-title">让我去桌面<br><span>放会儿羊</span></h1>
         <p class="lede">照片、PDF、文件夹等不同文件类型，各有一款小羊。它们在草地上闲逛、打盹。想找文件时，吹个口哨就能集合。</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.7/DesktopSheep-1.8.7-macOS-arm64.dmg">下载 Mac 安装包 <span aria-hidden="true">↓</span></a>
+          <a class="button primary" href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.11/DesktopSheep-1.8.11-macOS-arm64.dmg">下载 Mac 安装包 <span aria-hidden="true">↓</span></a>
           <a class="button secondary" href="#windows">Windows 试装版</a>
           <a class="underlink" href="#agent">让 Agent 帮我安装</a>
         </div>
-        <p class="requirements">1.8.7 <span aria-hidden="true">·</span> Apple 芯片 <span aria-hidden="true">·</span> macOS 14 或更新版本</p>
+        <p class="requirements">1.8.11 <span aria-hidden="true">·</span> Apple 芯片 <span aria-hidden="true">·</span> macOS 14 或更新版本</p>
       </div>
       <figure class="scene" id="pasture-preview">
         <div class="window">
@@ -79,7 +79,7 @@
         <p class="section-intro">适用于搭载 Apple 芯片且运行 macOS 14 或更新版本的 Mac。</p>
         <ol class="steps">
           <li><strong>打开下载的磁盘映像</strong><span>双击下载的 DMG，把「桌面放羊」拖进「应用程序」。</span></li>
-          <li><strong>从「应用程序」打开</strong><span>如已安装旧名「放羊的」，先退出旧版再替换。按系统提示选择是否允许访问桌面。也可以从菜单栏切到示例牧场。</span></li>
+          <li><strong>从「应用程序」打开</strong><span>如已安装旧名「放羊的」，先退出旧版再替换。新版也可右键草地选择「检查更新」。按系统提示选择是否允许访问桌面。也可以从菜单栏切到示例牧场。</span></li>
         </ol>
         <details class="gatekeeper">
           <summary>如果 macOS 提示无法验证开发者</summary>
@@ -88,14 +88,14 @@
       </div>
       <aside class="download-info" aria-labelledby="download-title">
         <img src="assets/icon.png" width="72" height="72" alt="">
-        <h3 id="download-title">桌面放羊 1.8.7</h3>
+        <h3 id="download-title">桌面放羊 1.8.11</h3>
         <p>独立试用版 · 2026 年 12 月 21 日</p>
         <dl>
           <div><dt>系统</dt><dd>macOS 14+</dd></div>
           <div><dt>芯片</dt><dd>Apple 芯片</dd></div>
           <div><dt>文件格式</dt><dd>DMG 磁盘映像</dd></div>
         </dl>
-        <p class="download-links"><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.7">GitHub 发布记录</a><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.7/SHA256SUMS.txt">SHA-256 校验值</a></p>
+        <p class="download-links"><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.11">GitHub 发布记录</a><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/download/v1.8.11/SHA256SUMS.txt">SHA-256 校验值</a></p>
       </aside>
     </section>
     <section class="wrap setup" id="windows" aria-labelledby="windows-title">
@@ -130,20 +130,20 @@
       </div>
       <div class="prompt">
         <label class="sr-only" for="install-prompt">Agent 安装提示词</label>
-        <textarea id="install-prompt" readonly rows="8">请帮我从「桌面放羊」官方发布页下载并安装 macOS 版 1.8.7。
-发布页：https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.7
-请先检查这台 Mac 使用 Apple 芯片且系统为 macOS 14 或更新版本。下载该版本发布资产中的 DesktopSheep-1.8.7-macOS-arm64.dmg 和 SHA256SUMS.txt，核对安装包的 SHA-256 后再打开 DMG，将「桌面放羊.app」复制到我有写入权限的「应用程序」文件夹。已有旧版（可能显示为「放羊的」）时先告诉我，再替换。若 macOS 要我确认开发者或桌面访问权限，请停在提示处，由我本人确认。最后告诉我安装位置和版本。</textarea>
+        <textarea id="install-prompt" readonly rows="8">请帮我从「桌面放羊」官方发布页下载并安装 macOS 版 1.8.11。
+发布页：https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.11
+请先检查这台 Mac 使用 Apple 芯片且系统为 macOS 14 或更新版本。下载该版本发布资产中的 DesktopSheep-1.8.11-macOS-arm64.dmg 和 SHA256SUMS.txt，核对安装包的 SHA-256 后再打开 DMG，将「桌面放羊.app」复制到我有写入权限的「应用程序」文件夹。已有旧版（可能显示为「放羊的」）时先告诉我，再替换。若 macOS 要我确认开发者或桌面访问权限，请停在提示处，由我本人确认。最后告诉我安装位置和版本。</textarea>
         <div class="copy-row"><button class="button copy" type="button" id="copy-prompt">复制提示词</button><span id="copy-message" role="status" aria-live="polite"></span></div>
       </div>
     </section>
     <section class="wrap notes" id="release" aria-labelledby="notes-title">
       <h2 id="notes-title">更新与隐私</h2>
       <div class="notes-grid">
-        <article><h3>Mac 1.8.7</h3><p>小羊默认是标准大小。切换小羊大小时，边牧也会等比例变化。长文件名悬停时可以滚动看全。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.7">查看发布详情</a></article>
+        <article><h3>Mac 1.8.11</h3><p>支持拖文件到真实桌面、右键静音和牧场内的更新提醒。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/releases/tag/v1.8.11">查看发布详情</a></article>
         <article><h3>文件留在你的电脑上</h3><p>牧场读取所选文件夹的第一层。拖动小羊只改变草地上的位置。预览、改名或移到废纸篓或回收站都由你操作。</p><a href="https://github.com/1569601841-cloud/fangyangde-mac/issues/new">反馈使用问题</a></article>
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/icon.png" width="28" height="28" alt="">桌面放羊</a><span>Mac 1.8.7 · Windows 0.1.2 试装版</span></footer>
+  <footer class="wrap footer"><a class="brand" href="./"><img src="assets/icon.png" width="28" height="28" alt="">桌面放羊</a><span>Mac 1.8.11 · Windows 0.1.2 试装版</span></footer>
 </body>
 </html>
